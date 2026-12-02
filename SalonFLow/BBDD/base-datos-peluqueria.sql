@@ -69,5 +69,14 @@ CREATE TABLE factura
         REFERENCES cita(id_cita)
 );
 
-
+CREATE TABLE fase_servicio (
+    id_fase SERIAL PRIMARY KEY,
+    id_servicio INTEGER NOT NULL
+        REFERENCES servicio(id_servicio) ON DELETE CASCADE,
+    nombre VARCHAR(100) NOT NULL,
+    orden INTEGER NOT NULL,
+    duracion_minutos INTEGER NOT NULL CHECK (duracion_minutos > 0),
+    requiere_peluquero BOOLEAN NOT NULL DEFAULT TRUE,
+    UNIQUE (id_servicio, orden)
+);
 

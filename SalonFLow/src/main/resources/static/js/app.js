@@ -16,7 +16,8 @@ enlaces.forEach(function(enlace) {
         const seccion = enlace.textContent.trim();
         mostrarSeccion(seccion);
     });
-});
+});                                                                                                                                             
+cargarInicio();
 
 // Mostrar secciones
 function mostrarSeccion(seccion) {
@@ -1047,87 +1048,63 @@ function mostrarFormularioCita(clientes, peluqueros) {
                     formulario.innerHTML = "";
                 });
 
-            document.querySelector("#form-cita")
-                .addEventListener("submit", function(event) {
+            
+document.querySelector("#form-cita")
+    .addEventListener("submit", function(event) {
 
-                    event.preventDefault();
+        event.preventDefault();
 
-                    const fecha = document.querySelector("#fecha-cita").value;
-                    const hora = document.querySelector("#hora-cita").value;
+        const fecha = document.querySelector("#fecha-cita").value;
+        const hora = document.querySelector("#hora-cita").value;
 
-                    const datosCita = {
-                        fecha_hora: fecha + "T" + hora,
-                        estado: document.querySelector("#estado-cita").value,
-                        id_cliente: Number(document.querySelector("#cliente-cita").value),
-                        id_peluquero: Number(document.querySelector("#peluquero-cita").value)
-                    };
+        const datosCita = {
+            fecha_hora: fecha + "T" + hora,
+            estado: document.querySelector("#estado-cita").value,
+            id_cliente: Number(document.querySelector("#cliente-cita").value),
+            id_peluquero: Number(document.querySelector("#peluquero-cita").value)
+        };
 
-                    const serviciosSeleccionados = Array.from(
-                        selectorServicios.selectedOptions
-                    );
+        const serviciosSeleccionados = Array.from(
+            selectorServicios.selectedOptions
+        ).map(function(opcion) {
+            return Number(opcion.value);
+        });
 
-                    fetch("/api/citas", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify(datosCita)
-                    })
-                    .then(function(respuesta) {
-                        if (!respuesta.ok) {
-                            throw new Error("No se pudo crear la cita");
-                        }
+        const datosPeticion = {
+            cita: datosCita,
+            servicios: serviciosSeleccionados
+        };
 
-                        return respuesta.json();
-                    })
-                    .then(function(idCita) {
+        fetch("/api/citas", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(datosPeticion)
+        })
+        .then(function(respuesta) {
+            if (!respuesta.ok) {
+                throw new Error("No se pudo crear la cita");
+            }
 
-                        if (idCita === -1) {
-                            throw new Error("No puedes reservar en una fecha u hora pasada.");                        
-                        }
-                        else if(idCita != -1)
-                        {
-                            throw new Error("El peluquero ya tiene esa hora reservada.");
-                        }
+            return respuesta.json();
+        })
+        .then(function(idCita) {
 
-                        const peticiones = serviciosSeleccionados.map(function(opcion) {
+            if (idCita === -1) {
+                throw new Error(
+                    "No se pudo reservar. Comprueba el horario y la disponibilidad del peluquero."
+                );
+            }
 
-                            const servicio = servicios.find(function(elemento) {
-                                return elemento.id_servicio === Number(opcion.value);
-                            });
+            alert("Cita creada correctamente.");
+            cargarCitas();
+        })
+        .catch(function(error) {
+            alert(error.message);
+        });
+    });
 
-                            return fetch("/api/citas/" + idCita + "/servicios", {
-                                method: "POST",
-                                headers: {
-                                    "Content-Type": "application/json"
-                                },
-                                body: JSON.stringify(servicio)
-                            }).then(function(respuesta) {
-                                if (!respuesta.ok) {
-                                    throw new Error("Error al añadir un servicio");
-                                }
-
-                                return respuesta.json();
-                            });
-                        });
-
-                        return Promise.all(peticiones);
-                    })
-                    .then(function(resultados) {
-
-                        if (resultados.some(function(resultado) {
-                            return resultado !== true;
-                        })) {
-                            throw new Error("No se pudieron añadir todos los servicios");
-                        }
-
-                        alert("Cita creada correctamente.");
-                        cargarCitas();
-                    })
-                    .catch(function(error) {
-                        alert(error.message);
-                    });
-                });
         })
         .catch(function(error) {
             console.error(error);
@@ -1420,39 +1397,162 @@ function escaparHTML(valor) {
 }
 
 // Cargar información de la página de inicio
-function cargarInicio() {
+async function cargarInicio() {
 
-    // Actualizar las estadísticas
     actualizarEstadisticas();
 
-    // Mostrar bienvenida y horario
+    // Obtener la fecha actual en formato YYYY-MM-DD
+    const ahora = new Date();
+    const fechaActual = ahora.getFullYear() + "-" +
+        String(ahora.getMonth() + 1).padStart(2, "0") + "-" +
+        String(ahora.getDate()).padStart(2, "0");
+
+    // Mostrar la estructura de la agenda
     panel.innerHTML = `
-        <h2>Bienvenido a SalonFlow</h2>
+        <div class="agenda">
 
-        <p>
-            Desde esta aplicación podrás gestionar los clientes,
-            peluqueros, servicios, citas y facturas de tu peluquería.
-        </p>
-
-        <p>Selecciona una opción del menú lateral para comenzar.</p>
-
-        <div class="horario">
-            <h3>Horario de apertura</h3>
-
-            <div class="horario-detalles">
+            <div class="agenda-cabecera">
                 <div>
-                    <span>Mañanas</span>
-                    <strong>09:00 - 14:00</strong>
+                    <h2>Agenda del salón</h2>
+                    <p>Consulta las citas y la disponibilidad de los peluqueros.</p>
                 </div>
 
-                <div>
-                    <span>Tardes</span>
-                    <strong>17:00 - 20:00</strong>
+                <input type="date" id="fecha-agenda" value="${fechaActual}">
+            </div>
+
+            <div class="horario">
+                <h3>Horario de apertura</h3>
+
+                <div class="horario-detalles">
+                    <div>
+                        <span>Mañanas</span>
+                        <strong>09:00 - 14:00</strong>
+                    </div>
+
+                    <div>
+                        <span>Tardes</span>
+                        <strong>17:00 - 20:00</strong>
+                    </div>
                 </div>
             </div>
+            <br><br>
+            <div id="contenido-agenda" class="agenda-columnas">
+                <p class="agenda-mensaje">Cargando agenda...</p>
+            </div>
+
         </div>
     `;
+
+    const selectorFecha = document.querySelector("#fecha-agenda");
+    const contenidoAgenda = document.querySelector("#contenido-agenda");
+
+    // Cargar los peluqueros
+    async function mostrarAgenda(fecha) {
+
+        contenidoAgenda.innerHTML =
+            '<p class="agenda-mensaje">Cargando agenda...</p>';
+
+        try {
+
+            const respuestas = await Promise.all([
+                fetch("/api/peluqueros"),
+                fetch("/api/citas/agenda?fecha=" + fecha)
+            ]);
+
+            if (!respuestas[0].ok || !respuestas[1].ok) {
+                throw new Error("Error al consultar los datos");
+            }
+
+            const peluqueros = await respuestas[0].json();
+            const fases = await respuestas[1].json();
+
+            contenidoAgenda.innerHTML = "";
+
+            // Crear una columna para cada peluquero
+            peluqueros.forEach(function(peluquero) {
+
+                const fasesPeluquero = fases.filter(function(fase) {
+                    return Number(fase.id_peluquero) ===
+                        Number(peluquero.id_peluquero);
+                });
+
+                let contenidoFases = "";
+
+                if (fasesPeluquero.length === 0) {
+
+                    contenidoFases = `
+                        <div class="agenda-vacia">
+                            Sin citas programadas
+                        </div>
+                    `;
+
+                } else {
+
+                    fasesPeluquero.forEach(function(fase) {
+
+                        const horaInicio = fase.fecha_inicio.substring(11, 16);
+                        const horaFin = fase.fecha_fin.substring(11, 16);
+
+                        const clase = fase.requiere_peluquero
+                            ? "agenda-fase"
+                            : "agenda-fase agenda-reposo";
+
+                        contenidoFases += `
+                            <div class="${clase}">
+                                <div class="agenda-hora">
+                                    ${horaInicio} - ${horaFin}
+                                </div>
+
+                                <strong>
+                                    ${escaparHTML(fase.nombre_cliente)}
+                                </strong>
+
+                                <p>${escaparHTML(fase.nombre_fase)}</p>
+
+                                <p>
+                                    ${fase.requiere_peluquero
+                                        ? "Requiere peluquero"
+                                        : "Tiempo de reposo"}
+                                </p>
+                            </div>
+                        `;
+                    });
+                }
+
+                contenidoAgenda.innerHTML += `
+                    <div class="agenda-peluquero">
+                        <h3>${escaparHTML(peluquero.nombre)}</h3>
+                        ${contenidoFases}
+                    </div>
+                `;
+            });
+
+            if (peluqueros.length === 0) {
+                contenidoAgenda.innerHTML =
+                    '<p class="agenda-mensaje">No hay peluqueros registrados.</p>';
+            }
+
+        } catch (error) {
+
+            console.error(error);
+
+            contenidoAgenda.innerHTML =
+                '<p class="mensaje-error">No se pudo cargar la agenda.</p>';
+        }
+    }
+
+    // Cargar la agenda del día actual
+    mostrarAgenda(fechaActual);
+
+    // Consultar otro día al cambiar la fecha
+    selectorFecha.addEventListener("change", function() {
+
+        if (selectorFecha.value !== "") {
+            mostrarAgenda(selectorFecha.value);
+        }
+    });
 }
+
 
 // Cargar inicio al abrir la aplicación
 alert(esEdicion
@@ -1481,5 +1581,49 @@ function actualizarEstadisticas() {
     })
     .catch(function(error) {
         console.error("Error al actualizar estadísticas:", error);
+    });
+}
+
+// Obtener el token CSRF de la cookie
+function obtenerTokenCSRF() {
+
+    const cookies = document.cookie.split(";");
+
+    for (let cookie of cookies) {
+
+        cookie = cookie.trim();
+
+        if (cookie.startsWith("XSRF-TOKEN=")) {
+            return decodeURIComponent(cookie.substring("XSRF-TOKEN=".length));
+        }
+    }
+
+    return null;
+}
+
+// Realizar peticiones incluyendo el token CSRF
+async function fetchConCSRF(url, opciones = {}) {
+
+    const metodo = (opciones.method || "GET").toUpperCase();
+
+    const cabeceras = new Headers(opciones.headers || {});
+
+    if (!["GET", "HEAD", "OPTIONS"].includes(metodo)) {
+
+        let token = obtenerTokenCSRF();
+
+        if (!token) {
+            await fetch("/api/csrf");
+            token = obtenerTokenCSRF();
+        }
+
+        if (token) {
+            cabeceras.set("X-XSRF-TOKEN", token);
+        }
+    }
+
+    return fetch(url, {
+        ...opciones,
+        headers: cabeceras
     });
 }

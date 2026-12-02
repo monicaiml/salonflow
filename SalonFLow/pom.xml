@@ -37,6 +37,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Seguridad y autenticación -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>

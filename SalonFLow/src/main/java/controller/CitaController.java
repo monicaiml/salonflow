@@ -11,6 +11,10 @@ import modelo.Servicio;
 
 import java.time.LocalDateTime;
 
+import dto.CitaRequest;
+
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/citas")
 public class CitaController {
@@ -93,54 +97,43 @@ public class CitaController {
 
     // Crear cita
     @PostMapping
-    public int insertar(@RequestBody Cita cita) {
+    public int insertar(@RequestBody CitaRequest request) {
+
+        if (request == null || request.getCita() == null ||
+            request.getServicios() == null ||
+            request.getServicios().isEmpty()) {
+            return -1;
+        }
+
+        Cita cita = request.getCita();
 
         if (cita.getFecha_hora() == null ||
             cita.getId_cliente() <= 0 ||
             cita.getId_peluquero() <= 0 ||
             cita.getEstado() == null ||
             cita.getEstado().trim().isEmpty()) {
+
             return -1;
         }
 
-        //Comprobacion de que la cita sea posterior al momento actual
-        if(!cita.getFecha_hora().isAfter(LocalDateTime.now()))
-        {
+        // Comprobar que la fecha sea futura
+        if (!cita.getFecha_hora().isAfter(LocalDateTime.now())) {
             return -1;
         }
 
-        int hora = cita.getFecha_hora().getHour();
-        int minuto = cita.getFecha_hora().getMinute();
+        // Comprobar intervalos de 30 minutos
+        if (cita.getFecha_hora().getMinute() % 30 != 0 ||
+            cita.getFecha_hora().getSecond() != 0 ||
+            cita.getFecha_hora().getNano() != 0) {
 
-        int minutosTotales = hora * 60 + minuto;
-
-        int aperturaManana = 9 * 60;
-        int cierreManana = 14 * 60;
-
-        int aperturaTarde = 17 * 60;
-        int cierreTarde = 20 * 60;
-
-        boolean horarioManana =
-            minutosTotales >= aperturaManana &&
-            minutosTotales <= cierreManana;
-
-        boolean horarioTarde =
-            minutosTotales >= aperturaTarde &&
-            minutosTotales <= cierreTarde;
-
-        if (!horarioManana && !horarioTarde) {
             return -1;
         }
 
-        if (cita.getFecha_hora().getMinute() % 30 != 0) {
-            return -1;
-        }
-
-        if (citaDAO.existeCita(cita.getId_peluquero(), cita.getFecha_hora())) {
-            return -1;
-        }
-
-        return citaDAO.insertar(cita,cita.getId_cliente(),cita.getId_peluquero());
+        // Crear la cita, sus servicios y sus fases
+        return citaDAO.insertarCompleta(
+            cita,
+            request.getServicios()
+        );
     }
 
 
@@ -212,4 +205,47 @@ public class CitaController {
 
         return citaDAO.agregarServicio(id, servicio);
     }
+
+
+    // Consultar agenda de un día
+    @GetMapping("/agenda")
+    public List<Map<String, Object>> listarAgenda(
+            @RequestParam String fecha) {
+
+        List<Map<String, Object>> resultado = new ArrayList<>();
+
+        try {
+            LocalDate dia = LocalDate.parse(fecha);
+
+            ResultSet rs = citaDAO.listarAgenda(dia);
+
+            if (rs == null) {
+                return resultado;
+            }
+
+            while (rs.next()) {
+
+                Map<String, Object> fase = new HashMap<>();
+
+                fase.put("id_cita", rs.getInt("id_cita"));
+                fase.put("id_fase", rs.getInt("id_fase"));
+                fase.put("id_peluquero", rs.getInt("id_peluquero"));
+                fase.put("nombre_cliente", rs.getString("nombre_cliente"));
+                fase.put("nombre_peluquero", rs.getString("nombre_peluquero"));
+                fase.put("nombre_fase", rs.getString("nombre_fase"));
+                fase.put("fecha_inicio", rs.getTimestamp("fecha_inicio").toString());
+                fase.put("fecha_fin", rs.getTimestamp("fecha_fin").toString());
+                fase.put("requiere_peluquero", rs.getBoolean("requiere_peluquero"));
+                fase.put("estado", rs.getString("estado"));
+
+                resultado.add(fase);
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error al obtener agenda: " + e.getMessage());
+        }
+
+        return resultado;
+    }
+
 }

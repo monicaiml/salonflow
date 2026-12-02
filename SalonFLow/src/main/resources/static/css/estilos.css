@@ -296,3 +296,209 @@ body {
     color: #24563e;
     font-size: 18px;
 }
+
+.logo__img {
+    width: 150px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+
+/* ============================= */
+/* AGENDA DIARIA */
+/* ============================= */
+
+.agenda {
+    margin-top: 30px;
+}
+
+.agenda-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.agenda-cabecera input {
+    padding: 10px;
+    border: 1px solid #dce9df;
+    border-radius: 7px;
+    font-family: Arial, sans-serif;
+}
+
+.agenda-columnas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.agenda-peluquero {
+    background: #f7faf8;
+    border: 1px solid #e1ebe4;
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.agenda-peluquero h3 {
+    color: #24563e;
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #dce9df;
+}
+
+.agenda-fase {
+    background: white;
+    border: 1px solid #e2eae4;
+    border-left: 4px solid #28764f;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.agenda-fase strong {
+    display: block;
+    color: #24563e;
+    margin-bottom: 6px;
+}
+
+.agenda-fase p {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.agenda-hora {
+    font-size: 13px;
+    font-weight: bold;
+    color: #28764f;
+    margin-bottom: 8px;
+}
+
+.agenda-reposo {
+    border-left-color: #e6a23c;
+    background: #fffaf0;
+}
+
+.agenda-reposo strong {
+    color: #9a6a16;
+}
+
+.agenda-reposo .agenda-hora {
+    color: #9a6a16;
+}
+
+.agenda-vacia {
+    color: #89958e;
+    font-size: 13px;
+    text-align: center;
+    padding: 25px 10px;
+    background: white;
+    border-radius: 8px;
+}
+
+.agenda-mensaje {
+    color: #68766e;
+    padding: 20px 0;
+}
+
+@media (max-width: 600px) {
+    .agenda-columnas {
+        grid-template-columns: 1fr;
+    }
+
+    .agenda-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* LOGIN */
+
+.login-body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f1f6f2;
+}
+
+.login-contenedor {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+.login-cabecera {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-cabecera img {
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.login-cabecera h1 {
+    color: #24563e;
+    margin: 10px 0 5px;
+}
+
+.login-cabecera p {
+    color: #777;
+}
+
+.login-formulario {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-formulario h2 {
+    color: #24563e;
+    margin-bottom: 8px;
+}
+
+.login-formulario > p {
+    color: #777;
+    margin-bottom: 22px;
+}
+
+.login-formulario label {
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+.login-formulario input {
+    padding: 12px;
+    border: 1px solid #dce9df;
+    border-radius: 7px;
+    margin-bottom: 18px;
+}
+
+.login-formulario button {
+    padding: 13px;
+    background: #28764f;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.login-formulario button:hover {
+    background: #24563e;
+}
+
+.login-error {
+    color: #c0392b;
+    text-align: center;
+    margin-top: 15px;
+}
