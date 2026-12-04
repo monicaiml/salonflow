@@ -502,3 +502,23 @@ body {
     text-align: center;
     margin-top: 15px;
 }
+
+.boton-cerrar-sesion {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.boton-cerrar-sesion:hover {
+    background-color: #bb2d3b;
+    margin-left: auto;
+}
+
+.cabecera {
+    display: flex;
+    align-items: center;
+}

@@ -52,6 +52,14 @@
     </div>
 
     <script>
+        fetch("/api/csrf")
+            .then(function(respuesta) {
+                return respuesta.json();
+            })
+            .then(function(datos) {
+                document.querySelector("#csrf-token").value = datos.token;
+            });
+
         const parametros = new URLSearchParams(window.location.search);
 
         if (parametros.has("error")) {
@@ -64,6 +72,5 @@
                 "Has cerrado sesión correctamente.";
         }
     </script>
-
 </body>
 </html>

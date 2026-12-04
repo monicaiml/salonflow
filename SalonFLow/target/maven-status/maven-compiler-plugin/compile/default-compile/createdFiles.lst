@@ -20,7 +20,6 @@ dao/ServicioDAO.class
 dao/ClienteDAO.class
 modelo/Servicio.class
 controller/FacturaController.class
-salonflow/backend/GenerarPassword.class
 modelo/Peluquero.class
 controller/ServicioController.class
 salonflow/backend/SeguridadConfig.class

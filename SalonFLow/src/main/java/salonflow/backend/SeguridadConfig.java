@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 public class SeguridadConfig {
@@ -40,7 +41,7 @@ public class SeguridadConfig {
 
             return User.withUsername(usuario.getNombre_usuario())
                     .password(usuario.getPassword())
-                    .roles("ADMIN")
+                    .roles(usuario.getRol())
                     .build();
         };
     }
@@ -63,6 +64,15 @@ public class SeguridadConfig {
                 "/logo/**",
                 "/error"
             ).permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/peluqueros/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/peluqueros/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/peluqueros/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/servicios/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/servicios/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/servicios/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/facturas/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/facturas/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/facturas/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

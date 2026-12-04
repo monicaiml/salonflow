@@ -32,7 +32,8 @@ public class UsuarioDAO {
                         return new Usuario(
                             rs.getInt("id_usuario"),
                             rs.getString("nombre_usuario"),
-                            rs.getString("password")
+                            rs.getString("password"),
+                            rs.getString("rol")
                         );
                     }
                 }

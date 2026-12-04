@@ -2,6 +2,18 @@
 const enlaces = document.querySelectorAll(".sidebar a");
 const panel = document.querySelector(".panel");
 
+// Obtener los datos del usuario que ha iniciado sesión
+async function obtenerUsuarioActual() {
+
+    const respuesta = await fetch("/api/usuario/actual");
+
+    if (!respuesta.ok) {
+        throw new Error("No se ha podido identificar al usuario.");
+    }
+
+    return await respuesta.json();
+}
+
 // Navegación
 enlaces.forEach(function(enlace) {
     enlace.addEventListener("click", function(event) {
@@ -155,6 +167,7 @@ async function cargarClientes() {
 }
 
 
+
 async function cargarPeluqueros() {
 
     panel.innerHTML = `
@@ -163,6 +176,12 @@ async function cargarPeluqueros() {
     `;
 
     try {
+        // Obtener el usuario y su rol
+        const usuario = await obtenerUsuarioActual();
+
+        const esAdmin = usuario.rol === "ADMIN";
+
+        // Obtener los peluqueros
         const respuesta = await fetch("/api/peluqueros");
 
         if (!respuesta.ok) {
@@ -174,9 +193,12 @@ async function cargarPeluqueros() {
         let contenido = `
             <div class="titulo-seccion">
                 <h2>Gestión de peluqueros</h2>
-                <button id="nuevo-peluquero" class="boton-principal">
-                    + Nuevo peluquero
-                </button>
+
+                ${esAdmin ? `
+                    <button id="nuevo-peluquero" class="boton-principal">
+                        + Nuevo peluquero
+                    </button>
+                ` : ""}
             </div>
 
             <div id="formulario-peluquero"></div>
@@ -187,7 +209,7 @@ async function cargarPeluqueros() {
                         <th>ID</th>
                         <th>Nombre</th>
                         <th>Especialidad</th>
-                        <th>Acciones</th>
+                        ${esAdmin ? "<th>Acciones</th>" : ""}
                     </tr>
                 </thead>
                 <tbody>
@@ -196,28 +218,34 @@ async function cargarPeluqueros() {
         if (peluqueros.length === 0) {
             contenido += `
                 <tr>
-                    <td colspan="4">No hay peluqueros registrados.</td>
+                    <td colspan="${esAdmin ? 4 : 3}">
+                        No hay peluqueros registrados.
+                    </td>
                 </tr>
             `;
         }
 
         peluqueros.forEach(function(peluquero) {
+
             contenido += `
                 <tr>
                     <td>${escaparHTML(peluquero.id_peluquero)}</td>
                     <td>${escaparHTML(peluquero.nombre)}</td>
                     <td>${escaparHTML(peluquero.especialidad)}</td>
-                    <td>
-                        <button class="boton-editar"
-                            data-id="${escaparHTML(peluquero.id_peluquero)}">
-                            Editar
-                        </button>
 
-                        <button class="boton-eliminar"
-                            data-id="${escaparHTML(peluquero.id_peluquero)}">
-                            Eliminar
-                        </button>
-                    </td>
+                    ${esAdmin ? `
+                        <td>
+                            <button class="boton-editar"
+                                data-id="${escaparHTML(peluquero.id_peluquero)}">
+                                Editar
+                            </button>
+
+                            <button class="boton-eliminar"
+                                data-id="${escaparHTML(peluquero.id_peluquero)}">
+                                Eliminar
+                            </button>
+                        </td>
+                    ` : ""}
                 </tr>
             `;
         });
@@ -229,26 +257,28 @@ async function cargarPeluqueros() {
 
         panel.innerHTML = contenido;
 
-        document.querySelector("#nuevo-peluquero")
-            .addEventListener("click", function() {
-                mostrarFormularioPeluquero();
-            });
+        // Los eventos de administración solo se crean para ADMIN
+        if (esAdmin) {
 
-        document.querySelectorAll("#formulario-peluquero ~ table .boton-editar");
-
-        document.querySelectorAll(".boton-editar")
-            .forEach(function(boton) {
-                boton.addEventListener("click", function() {
-                    editarPeluquero(Number(boton.dataset.id));
+            document.querySelector("#nuevo-peluquero")
+                .addEventListener("click", function() {
+                    mostrarFormularioPeluquero();
                 });
-            });
 
-        document.querySelectorAll(".boton-eliminar")
-            .forEach(function(boton) {
-                boton.addEventListener("click", function() {
-                    eliminarPeluquero(Number(boton.dataset.id));
+            document.querySelectorAll(".boton-editar")
+                .forEach(function(boton) {
+                    boton.addEventListener("click", function() {
+                        editarPeluquero(Number(boton.dataset.id));
+                    });
                 });
-            });
+
+            document.querySelectorAll(".boton-eliminar")
+                .forEach(function(boton) {
+                    boton.addEventListener("click", function() {
+                        eliminarPeluquero(Number(boton.dataset.id));
+                    });
+                });
+        }
 
     } catch (error) {
         panel.innerHTML = `
@@ -1554,13 +1584,6 @@ async function cargarInicio() {
 }
 
 
-// Cargar inicio al abrir la aplicación
-alert(esEdicion
-    ? "Cliente modificado correctamente."
-    : "Cliente creado correctamente.");
-
-cargarClientes();
-actualizarEstadisticas();
 
 // Actualizar los contadores del panel principal
 function actualizarEstadisticas() {
