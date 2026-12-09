@@ -112,6 +112,7 @@
 
     > Git y GitHub serán las herramientas utilizadas para mantener el control de versiones, la colaboración entre diferentes miembros del grupo y donde se pondrá gestionar el historial de cambios de los codigos.
 
+    > AWS Elastic Beanstalk será la plataforma que usaremos para desplegar y escalar aplicaciones web y servicios sin la preocupacion de administrar la infraestructura (servidores, redes...). En este entorno de AWS, lo que haremos sera subir nuestro codigo en formato comprimido, elejiremos nuestro entorno como es nuestro caso Java, y Beanstalk realizará automaticamente las demás funciones.
 
 - Diagrama d'arquitectura (mermaid)
 
