@@ -86,7 +86,9 @@
             </section>
 
         </main>
-        <form action="/logout" method="post">
+        <form action="/logout" method="post" id="form-logout">
+            <input type="hidden" name="_csrf" id="csrf-logout">
+                
             <button type="submit" class="boton-cerrar-sesion">
                 Cerrar sesión
             </button>

@@ -1650,3 +1650,30 @@ async function fetchConCSRF(url, opciones = {}) {
         headers: cabeceras
     });
 }
+
+// Cerrar sesión incluyendo el token CSRF
+const formularioLogout = document.querySelector("#form-logout");
+
+if (formularioLogout) {
+
+    formularioLogout.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        let token = obtenerTokenCSRF();
+
+        if (!token) {
+            await fetch("/api/csrf");
+            token = obtenerTokenCSRF();
+        }
+
+        if (!token) {
+            alert("No se ha podido obtener el token de seguridad.");
+            return;
+        }
+
+        document.querySelector("#csrf-logout").value = token;
+
+        formularioLogout.submit();
+    });
+}
